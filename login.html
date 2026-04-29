@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pro Login</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    overflow: hidden;
+    background: black;
+}
+
+/* Moving background */
+body::before {
+    content: "";
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, #00c6ff, #0072ff, #6a11cb);
+    animation: moveBg 8s linear infinite;
+    z-index: -1;
+}
+
+@keyframes moveBg {
+    0% { transform: translate(0,0);}
+    100% { transform: translate(-50%, -50%);}
+}
+
+/* Login box */
+.login-box {
+    width: 320px;
+    padding: 30px;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(12px);
+    border-radius: 15px;
+    text-align: center;
+    color: white;
+    margin: 100px auto;
+    animation: fadeIn 1s ease;
+}
+
+@keyframes fadeIn {
+    from {opacity:0; transform: translateY(40px);}
+    to {opacity:1; transform: translateY(0);}
+}
+
+/* Inputs */
+input {
+    width: 90%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+    transition: 0.3s;
+}
+
+input:focus {
+    box-shadow: 0 0 15px cyan;
+}
+
+/* Button */
+button {
+    width: 95%;
+    padding: 12px;
+    background: #00c6ff;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+    background: #0072ff;
+}
+
+/* Error */
+.error {
+    color: #ff4d4d;
+}
+
+/* Loading screen */
+#loading {
+    display: none;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: black;
+    color: white;
+    top: 0;
+    left: 0;
+    text-align: center;
+    padding-top: 200px;
+    font-size: 20px;
+}
+
+/* Walking man animation */
+.walker {
+    font-size: 50px;
+    animation: walk 2s linear infinite;
+}
+
+@keyframes walk {
+    0% { transform: translateX(-100px);}
+    100% { transform: translateX(100px);}
+}
+</style>
+
+</head>
+<body>
+
+<div class="login-box">
+    <h2>🚀 ADMIN LOGIN</h2>
+    <form id="loginForm">
+        <input type="text" placeholder="Username" id="user" required>
+        <input type="password" placeholder="Password" id="pass" required>
+        <button type="submit">LOGIN</button>
+        <p class="error" id="errorMsg"></p>
+    </form>
+</div>
+
+<!-- Loading Screen -->
+<div id="loading">
+    <div class="walker">🚶</div>
+    <p>Logging in... Please wait</p>
+</div>
+
+<!-- Sounds -->
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="errorSound" src="https://www.soundjay.com/button/sounds/beep-10.mp3"></audio>
+<audio id="successSound" src="https://www.soundjay.com/button/sounds/button-3.mp3"></audio>
+
+<script>
+const form = document.getElementById('loginForm');
+const errorMsg = document.getElementById('errorMsg');
+const loading = document.getElementById('loading');
+
+const clickSound = document.getElementById('clickSound');
+const errorSound = document.getElementById('errorSound');
+const successSound = document.getElementById('successSound');
+
+form.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    clickSound.play();
+
+    const user = document.getElementById('user').value;
+    const pass = document.getElementById('pass').value;
+
+    if (
+        (user === "admin" && pass === "1") ||
+        (user === "hod" && pass === "2") ||
+        (user === "faculty" && pass === "3")
+    ) {
+        successSound.play();
+
+        document.querySelector('.login-box').style.display = "none";
+        loading.style.display = "block";
+
+        setTimeout(() => {
+            if (user === "admin") window.location.href = "admin.html";
+            if (user === "hod") window.location.href = "hod.html";
+            if (user === "faculty") window.location.href = "faculty.html";
+        }, 3000);
+
+    } else {
+        errorSound.play();
+        errorMsg.textContent = "Invalid Username or Password ❌";
+    }
+});
+</script>
+
+</body>
+</html>

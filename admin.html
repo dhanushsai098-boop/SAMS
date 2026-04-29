@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Dashboard</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI';}
+body{background:#f1f5f9;}
+
+.topbar{
+    height:60px;
+    width:100%;
+    background:#0f172a;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    font-weight:bold;
+    position:fixed;
+    top:0;
+}
+
+.sidebar{
+    width:230px;height:100vh;background:#1e293b;
+    position:fixed;top:60px;padding:20px;
+    display:flex;
+    flex-direction:column;
+}
+
+.sidebar a{
+    display:block;padding:12px;color:#cbd5e1;
+    text-decoration:none;border-radius:8px;
+    cursor:pointer;
+}
+.sidebar a:hover{background:#3b82f6;color:white;}
+
+.logout{
+    margin-top:auto;
+    margin-bottom:20px;
+    padding:12px;
+    background:#e74c3c;
+    text-align:center;
+    border-radius:8px;
+    color:white;
+    cursor:pointer;
+}
+
+.main{margin-left:250px;margin-top:80px;padding:20px;}
+
+.card{
+    background:white;padding:20px;border-radius:12px;margin-bottom:20px;
+}
+
+input{
+    width:100%;padding:12px;margin-top:10px;
+    border-radius:8px;border:1px solid #ccc;
+}
+
+button{
+    width:100%;padding:12px;margin-top:10px;
+    background:#3b82f6;color:white;border:none;border-radius:10px;
+}
+
+.item{
+    background:#f8fafc;padding:10px;margin-top:10px;
+    border-radius:8px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="topbar">🛠 Admin Panel</div>
+
+<div class="sidebar">
+    <a onclick="loadPage('dashboard')">🏠 Dashboard</a>
+    <a onclick="loadPage('students')">👨‍🎓 Students</a>
+    <a onclick="loadPage('teachers')">👨‍🏫 Teachers</a>
+    <a onclick="loadPage('settings')">⚙️ Settings</a>
+    <div class="logout" onclick="logout()">🚪 Logout</div>
+</div>
+
+<div class="main" id="content"></div>
+
+<script>
+
+let students = JSON.parse(localStorage.getItem("students")) || [];
+let teachers = JSON.parse(localStorage.getItem("teachers")) || [];
+let attendance = JSON.parse(localStorage.getItem("attendance")) || [];
+
+/* PAGE SWITCH */
+function loadPage(page){
+
+    const content = document.getElementById("content");
+
+    /* DASHBOARD */
+    if(page === "dashboard"){
+        content.innerHTML = `
+        <h2>Dashboard</h2>
+
+        <div class="card">👨‍🎓 Total Students: ${students.length}</div>
+        <div class="card">👨‍🏫 Total Teachers: ${teachers.length}</div>
+        <div class="card">📊 Attendance Records: ${attendance.length}</div>
+        `;
+    }
+
+    /* STUDENTS */
+    if(page === "students"){
+        content.innerHTML = `
+        <div class="card">
+            <h2>Add Student</h2>
+
+            <input id="studentName" placeholder="Student Name">
+            <input id="studentRoll" placeholder="Roll Number">
+
+            <button onclick="addStudent()">Add Student</button>
+
+            <div id="studentList"></div>
+        </div>
+        `;
+        showStudents();
+    }
+
+    /* TEACHERS */
+    if(page === "teachers"){
+        content.innerHTML = `
+        <div class="card">
+            <h2>Add Teacher</h2>
+
+            <input id="teacherName" placeholder="Teacher Name">
+            <input id="teacherSubject" placeholder="Subject">
+
+            <button onclick="addTeacher()">Add Teacher</button>
+
+            <div id="teacherList"></div>
+        </div>
+        `;
+        showTeachers();
+    }
+
+    /* SETTINGS */
+    if(page === "settings"){
+        content.innerHTML = `
+        <h2>Settings</h2>
+
+        <div class="card">
+            <h3>Change Password</h3>
+            <input type="password" placeholder="Old Password">
+            <input type="password" placeholder="New Password">
+            <input type="password" placeholder="Confirm Password">
+            <button onclick="changePassword()">Update Password</button>
+        </div>
+
+        <div class="card">
+            <h3>Forgot Password</h3>
+            <input type="email" placeholder="Enter your email">
+            <button onclick="forgotPassword()">Reset Password</button>
+        </div>
+        `;
+    }
+}
+
+/* ADD STUDENT */
+function addStudent(){
+    let name = studentName.value;
+    let roll = studentRoll.value;
+
+    if(name==="" || roll==="") return alert("Enter all fields");
+
+    students.push({name,roll});
+    localStorage.setItem("students", JSON.stringify(students));
+
+    studentName.value="";
+    studentRoll.value="";
+
+    showStudents();
+}
+
+/* SHOW STUDENTS */
+function showStudents(){
+    let list = document.getElementById("studentList");
+    if(!list) return;
+
+    list.innerHTML="";
+    students.forEach((s,i)=>{
+        list.innerHTML += `<div class="item">${i+1}. ${s.name} - ${s.roll}</div>`;
+    });
+}
+
+/* ADD TEACHER */
+function addTeacher(){
+    let name = teacherName.value;
+    let subject = teacherSubject.value;
+
+    if(name==="" || subject==="") return alert("Enter all fields");
+
+    teachers.push({name,subject});
+    localStorage.setItem("teachers", JSON.stringify(teachers));
+
+    teacherName.value="";
+    teacherSubject.value="";
+
+    showTeachers();
+}
+
+/* SHOW TEACHERS */
+function showTeachers(){
+    let list = document.getElementById("teacherList");
+    if(!list) return;
+
+    list.innerHTML="";
+    teachers.forEach((t,i)=>{
+        list.innerHTML += `<div class="item">${i+1}. ${t.name} - ${t.subject}</div>`;
+    });
+}
+
+/* SETTINGS */
+function changePassword(){
+    alert("Password updated (connect backend)");
+}
+function forgotPassword(){
+    alert("Reset link sent");
+}
+
+/* LOGOUT */
+function logout(){
+    window.location.href="index.html";
+}
+
+/* DEFAULT */
+loadPage('dashboard');
+
+</script>
+
+</body>
+</html>

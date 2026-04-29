@@ -1,0 +1,249 @@
+ 
+ <!DOCTYPE html>
+<html>
+<head>
+<title>Teacher Dashboard</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI';}
+body{background:#f1f5f9;}
+
+.topbar{
+    height:60px;
+    width:100%;
+    background:#0f172a;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    font-weight:bold;
+    position:fixed;
+    top:0;
+}
+
+.sidebar{
+    width:230px;height:100vh;background:#1e293b;
+    position:fixed;top:60px;padding:20px;
+    display:flex;
+    flex-direction:column;
+}
+
+.sidebar a{
+    display:block;padding:12px;color:#cbd5e1;
+    text-decoration:none;border-radius:8px;
+    cursor:pointer;
+}
+.sidebar a:hover{background:#3b82f6;color:white;}
+
+.logout{
+    margin-top:auto;
+    margin-bottom:20px;
+    padding:12px;
+    background:#e74c3c;
+    text-align:center;
+    border-radius:8px;
+    color:white;
+    cursor:pointer;
+}
+
+.main{margin-left:250px;margin-top:80px;padding:20px;}
+
+.card{
+    background:white;padding:20px;border-radius:12px;margin-bottom:20px;
+    box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+.student{
+    display:grid;
+    grid-template-columns:1fr 40px;
+    padding:10px;margin:8px 0;
+    background:#f8fafc;border-radius:8px;
+}
+
+button{
+    width:100%;padding:12px;
+    background:#3b82f6;color:white;border:none;border-radius:10px;
+}
+
+input,select{
+    width:100%;padding:12px;margin-top:10px;border-radius:8px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="topbar">📘 Teacher Panel</div>
+
+<div class="sidebar">
+    <a onclick="loadPage('dashboard')">🏠 Dashboard</a>
+    <a onclick="loadPage('attendance')">📋 Attendance</a>
+    <a onclick="loadPage('settings')">⚙️ Settings</a>
+    <div class="logout" onclick="logout()">🚪 Logout</div>
+</div>
+
+<div class="main" id="content"></div>
+
+<script>
+
+let students = JSON.parse(localStorage.getItem("students")) || [];
+let attendanceData = JSON.parse(localStorage.getItem("attendance")) || [];
+
+/* PAGE SWITCH */
+function loadPage(page){
+
+    const content = document.getElementById("content");
+
+    /* ================= DASHBOARD ================= */
+    if(page === "dashboard"){
+
+        let totalStudents = students.length;
+
+        let last = attendanceData.length > 0 
+            ? attendanceData[attendanceData.length-1] 
+            : null;
+
+        let present = 0;
+
+        if(last && last.records){
+            last.records.forEach(r=>{
+                if(r.present) present++;
+            });
+        }
+
+        let percent = totalStudents > 0 
+            ? ((present/totalStudents)*100).toFixed(1) 
+            : 0;
+
+        content.innerHTML = `
+        <h2>📊 Teacher Dashboard</h2>
+
+        <div style="display:flex; gap:20px; align-items:flex-start;">
+
+            <!-- LEFT -->
+            <div style="flex:1;">
+                <div class="card">👨‍🏫 Faculty: Mr. Dhanush Sai</div>
+                <div class="card">📘 Subject: ${last ? last.subject : "Not selected"}</div>
+                <div class="card">👨‍🎓 Total Students: ${totalStudents}</div>
+                <div class="card">✅ Present Today: ${present}</div>
+                <div class="card">📊 Attendance: ${percent}%</div>
+            </div>
+
+            <!-- RIGHT -->
+            <div style="flex:1; display:flex; justify-content:center;">
+                <div class="card" style="width:250px; height:250px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                    <h3>Today Summary</h3>
+                    <p><strong>Date:</strong> ${last ? last.date : "-"}</p>
+                    <p><strong>Subject:</strong> ${last ? last.subject : "-"}</p>
+                    <p><strong>Present:</strong> ${present}</p>
+                    <p><strong>Absent:</strong> ${totalStudents - present}</p>
+                </div>
+            </div>
+
+        </div>
+        `;
+    }
+
+    /* ================= ATTENDANCE ================= */
+    if(page === "attendance"){
+
+        content.innerHTML = `
+        <div class="card">
+            <h2>Mark Attendance</h2>
+
+            <input type="date" id="date">
+
+            <select id="subject">
+                <option>Math</option>
+                <option>Physics</option>
+            </select>
+
+            <div id="list"></div>
+
+            <button onclick="submitAttendance()">Submit</button>
+        </div>
+        `;
+
+        let list = document.getElementById("list");
+
+        students.forEach((s,i)=>{
+            list.innerHTML += `
+            <div class="student">
+                <span>${s.name} (${s.roll})</span>
+                <input type="checkbox" id="s${i}">
+            </div>`;
+        });
+    }
+
+    /* ================= SETTINGS ================= */
+    if(page === "settings"){
+        content.innerHTML = `
+        <h2>Settings</h2>
+
+        <div class="card">
+            <h3>Change Password</h3>
+            <input type="password" placeholder="Old Password">
+            <input type="password" placeholder="New Password">
+            <input type="password" placeholder="Confirm Password">
+            <button onclick="changePassword()">Update Password</button>
+        </div>
+
+        <div class="card">
+            <h3>Forgot Password</h3>
+            <input type="email" placeholder="Enter your email">
+            <button onclick="forgotPassword()">Reset Password</button>
+        </div>
+        `;
+    }
+}
+
+/* SAVE ATTENDANCE PER STUDENT */
+function submitAttendance(){
+
+    let attendance = JSON.parse(localStorage.getItem("attendance")) || [];
+
+    let records = [];
+
+    students.forEach((s,i)=>{
+        let present = document.getElementById(`s${i}`).checked;
+
+        records.push({
+            name:s.name,
+            roll:s.roll,
+            present:present
+        });
+    });
+
+    attendance.push({
+        date:document.getElementById("date").value,
+        subject:document.getElementById("subject").value,
+        records:records
+    });
+
+    localStorage.setItem("attendance", JSON.stringify(attendance));
+
+    alert("✅ Attendance Saved!");
+}
+
+/* SETTINGS */
+function changePassword(){
+    alert("Password updated (connect backend)");
+}
+
+function forgotPassword(){
+    alert("Reset link sent");
+}
+
+/* LOGOUT */
+function logout(){
+    window.location.href="index.html";
+}
+
+/* DEFAULT LOAD */
+loadPage('dashboard');
+
+</script>
+
+</body>
+</html>
